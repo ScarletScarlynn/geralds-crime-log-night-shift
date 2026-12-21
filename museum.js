@@ -1,4 +1,4 @@
-import { initialIncidentState, addIncident, createIncident } from './src/log.js';
+import { initialIncidentState, addIncident, createIncident, MAX_JAR } from './src/log.js';
 import { EXHIBITS, placeExhibits, findIncident } from './src/patrol.js';
 
 const canvas = document.getElementById('gallery');
@@ -15,44 +15,62 @@ let gerald = { x: 0, y: 0, angle: -Math.PI / 2 };
 let target = null;
 let pointerDown = false;
 let lastTime = performance.now();
+let nightComplete = false;
 
 const exhibits = EXHIBITS;
 
 const incidentList = document.getElementById('incident-list');
 const jarCountEl = document.getElementById('jar-count');
+const jarFillEl = document.getElementById('jar-fill');
 const resetButton = document.getElementById('reset-night');
+const dawnCallout = document.getElementById('dawn-callout');
 
 let incidentState = initialIncidentState();
 const activeIncidents = new Set();
 
 function updateJar() {
-  jarCountEl.textContent = incidentState.jarCount;
+  jarCountEl.textContent = `${incidentState.jarCount}/${MAX_JAR}`;
+  jarFillEl.style.width = `${(incidentState.jarCount / MAX_JAR) * 100}%`;
 }
 
 function renderIncidentList() {
   if (incidentState.incidents.length === 0) {
-    incidentList.innerHTML = `<li class='empty-state'>No incidents yet. Gerald's night is quiet.</li>`;
+    incidentList.innerHTML = `<li class="empty-state">No incidents yet. Gerald's night is quiet.</li>`;
     return;
   }
   incidentList.innerHTML = '';
   for (const incident of incidentState.incidents) {
     const li = document.createElement('li');
     li.className = 'case-card';
-    li.innerHTML = `<span class='case-time'>${incident.timeString}</span><span class='case-badge'>${incident.exhibitLabel}</span><span class='case-number'>Case #${incident.caseNumber}</span>`;
+    li.innerHTML = `<span class="case-time">${incident.timeString}</span><span class="case-badge">${incident.exhibitLabel}</span><span class="case-number">Case #${incident.caseNumber}</span>`;
     incidentList.append(li);
   }
 }
 
 function logIncident(exhibit) {
+  if (nightComplete) return;
   const incident = createIncident(incidentState.jarCount + 1, exhibit.label);
   incidentState = addIncident(incidentState, incident);
   renderIncidentList();
   updateJar();
+  playIncidentBlip();
+  if (incidentState.jarCount >= MAX_JAR) {
+    endNight();
+  }
+}
+
+function endNight() {
+  nightComplete = true;
+  target = null;
+  pointerDown = false;
+  dawnCallout.hidden = false;
 }
 
 resetButton.addEventListener('click', () => {
   incidentState = initialIncidentState();
   activeIncidents.clear();
+  nightComplete = false;
+  dawnCallout.hidden = true;
   target = null;
   gerald = { x: width / 2, y: height / 2, angle: -Math.PI / 2 };
   updateJar();
@@ -60,7 +78,7 @@ resetButton.addEventListener('click', () => {
 });
 
 function checkForIncident() {
-  if (!width || !height) return;
+  if (!width || !height || nightComplete) return;
   const placed = placeExhibits(exhibits, width, height);
   const incident = findIncident(gerald, placed, activeIncidents);
   if (incident) {
@@ -202,7 +220,7 @@ function drawGerald(time) {
 }
 
 function update(dt) {
-  if (!target) return;
+  if (!target || nightComplete) return;
 
   const dx = target.x - gerald.x;
   const dy = target.y - gerald.y;
@@ -270,12 +288,41 @@ function playClick() {
   osc.stop(t + 0.08);
 }
 
+function playIncidentBlip() {
+  ensureAudio();
+  if (!audioCtx) return;
+
+  const t = audioCtx.currentTime;
+  const osc1 = audioCtx.createOscillator();
+  const osc2 = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc1.type = 'triangle';
+  osc1.frequency.setValueAtTime(520, t);
+  osc1.frequency.exponentialRampToValueAtTime(660, t + 0.05);
+
+  osc2.type = 'sine';
+  osc2.frequency.setValueAtTime(220, t + 0.05);
+
+  gain.gain.setValueAtTime(0.08, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+
+  osc1.connect(gain);
+  osc2.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc1.start(t);
+  osc1.stop(t + 0.12);
+  osc2.start(t + 0.05);
+  osc2.stop(t + 0.12);
+}
+
 function pageToCanvas(e) {
   const rect = canvas.getBoundingClientRect();
   return { x: e.clientX - rect.left, y: e.clientY - rect.top };
 }
 
 function startPointerMove(x, y) {
+  if (nightComplete) return;
   const p = {
     x: clamp(x, MARGIN, width - MARGIN),
     y: clamp(y, MARGIN, height - MARGIN),
@@ -289,7 +336,7 @@ function startPointerMove(x, y) {
 }
 
 function updatePointerTarget(x, y) {
-  if (!pointerDown) return;
+  if (!pointerDown || nightComplete) return;
   target = {
     x: clamp(x, MARGIN, width - MARGIN),
     y: clamp(y, MARGIN, height - MARGIN),
@@ -302,6 +349,7 @@ function updatePointerTarget(x, y) {
 }
 
 function moveBy(dx, dy) {
+  if (nightComplete) return;
   target = null;
   const nx = clamp(gerald.x + dx, MARGIN, width - MARGIN);
   const ny = clamp(gerald.y + dy, MARGIN, height - MARGIN);
@@ -328,7 +376,7 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 
 canvas.addEventListener('pointermove', (e) => {
-  if (!pointerDown) return;
+  if (!pointerDown || nightComplete) return;
   e.preventDefault();
   const p = pageToCanvas(e);
   updatePointerTarget(p.x, p.y);
@@ -356,7 +404,7 @@ window.addEventListener('keydown', (e) => {
     ArrowRight: [STEP, 0],
   };
 
-  if (!directions[e.key]) return;
+  if (!directions[e.key] || nightComplete) return;
   e.preventDefault();
   const [dx, dy] = directions[e.key];
   moveBy(dx, dy);

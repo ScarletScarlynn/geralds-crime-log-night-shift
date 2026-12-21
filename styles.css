@@ -4,6 +4,7 @@
   --line: #383457;
   --accent: #f4c66a;
   --text: #f5eede;
+  --good: #8fd18f;
 }
 
 * {
@@ -69,19 +70,6 @@ canvas:focus-visible {
   outline-offset: 4px;
 }
 
-@media (max-width: 600px) {
-  h1 {
-    font-size: 1rem;
-  }
-
-  canvas {
-    width: 94vw;
-    height: 62dvh;
-    min-height: 260px;
-    border-radius: 14px;
-  }
-}
-
 .incident-panel {
   width: min(96vw, 1100px);
   display: flex;
@@ -90,25 +78,42 @@ canvas:focus-visible {
 }
 
 .jar {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 0.6rem;
   padding: 0.5rem 0.75rem;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 12px;
+  overflow: hidden;
+}
+
+.jar-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 0%;
+  background: rgba(244, 198, 106, 0.18);
+  border-radius: 12px 0 0 12px;
+  transition: width 0.2s ease;
+  pointer-events: none;
 }
 
 .jar-label {
   font-size: 0.9rem;
   letter-spacing: 0.06em;
   opacity: 0.8;
+  z-index: 1;
 }
 
 #jar-count {
   font-size: 1.2rem;
   font-weight: 700;
   color: var(--accent);
+  z-index: 1;
+  margin-left: auto;
 }
 
 #reset-night {
@@ -181,7 +186,30 @@ canvas:focus-visible {
   opacity: 0.6;
 }
 
+.dawn-callout {
+  text-align: center;
+  padding: 1rem;
+  border-radius: 12px;
+  background: rgba(143, 209, 141, 0.1);
+  border: 1px solid var(--good);
+  color: var(--good);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
 @media (max-width: 600px) {
+  h1 {
+    font-size: 1rem;
+  }
+
+  canvas {
+    width: 94vw;
+    height: 62dvh;
+    min-height: 260px;
+    border-radius: 14px;
+  }
+
   .incident-panel {
     width: 94vw;
   }
@@ -200,4 +228,3 @@ canvas:focus-visible {
     padding: 0.4rem 0.8rem;
   }
 }
-
