@@ -1,4 +1,5 @@
 import { initialIncidentState, addIncident, createIncident } from './src/log.js';
+import { EXHIBITS, placeExhibits, findIncident } from './src/patrol.js';
 
 const canvas = document.getElementById('gallery');
 const ctx = canvas.getContext('2d');
@@ -15,12 +16,7 @@ let target = null;
 let pointerDown = false;
 let lastTime = performance.now();
 
-const exhibits = [
-  { x: 0.22, y: 0.30, w: 0.14, h: 0.10, label: 'Crystal Egg' },
-  { x: 0.62, y: 0.28, w: 0.16, h: 0.10, label: 'Moon Idol' },
-  { x: 0.30, y: 0.66, w: 0.14, h: 0.10, label: 'Brass Octopus' },
-  { x: 0.64, y: 0.62, w: 0.16, h: 0.10, label: 'Glass Apple' },
-];
+const exhibits = EXHIBITS;
 
 const incidentList = document.getElementById('incident-list');
 const jarCountEl = document.getElementById('jar-count');
@@ -47,8 +43,8 @@ function renderIncidentList() {
   }
 }
 
-function logIncident(exhibitIndex) {
-  const incident = createIncident(incidentState.jarCount + 1, exhibits[exhibitIndex].label);
+function logIncident(exhibit) {
+  const incident = createIncident(incidentState.jarCount + 1, exhibit.label);
   incidentState = addIncident(incidentState, incident);
   renderIncidentList();
   updateJar();
@@ -56,24 +52,20 @@ function logIncident(exhibitIndex) {
 
 resetButton.addEventListener('click', () => {
   incidentState = initialIncidentState();
+  activeIncidents.clear();
+  target = null;
+  gerald = { x: width / 2, y: height / 2, angle: -Math.PI / 2 };
   updateJar();
   renderIncidentList();
-  activeIncidents.clear();
 });
 
 function checkForIncident() {
   if (!width || !height) return;
-  for (let i = 0; i < exhibits.length; i++) {
-    const p = placeExhibit(exhibits[i]);
-    const inside = gerald.x >= p.x && gerald.x <= p.x + p.w && gerald.y >= p.y && gerald.y <= p.y + p.h;
-    if (inside) {
-      if (!activeIncidents.has(i)) {
-        activeIncidents.add(i);
-        logIncident(i);
-      }
-    } else {
-      activeIncidents.delete(i);
-    }
+  const placed = placeExhibits(exhibits, width, height);
+  const incident = findIncident(gerald, placed, activeIncidents);
+  if (incident) {
+    activeIncidents.add(incident.id);
+    logIncident(incident);
   }
 }
 
@@ -101,16 +93,6 @@ function resize() {
     target.x = clamp(target.x, MARGIN, width - MARGIN);
     target.y = clamp(target.y, MARGIN, height - MARGIN);
   }
-}
-
-function placeExhibit(ex) {
-  return {
-    x: ex.x * width,
-    y: ex.y * height,
-    w: ex.w * width,
-    h: ex.h * height,
-    label: ex.label,
-  };
 }
 
 function roundRect(x, y, w, h, r) {
@@ -153,8 +135,8 @@ function drawFloor() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  for (const ex of exhibits) {
-    const p = placeExhibit(ex);
+  const placedExhibits = placeExhibits(exhibits, width, height);
+  for (const p of placedExhibits) {
     ctx.fillStyle = 'rgba(244, 198, 106, 0.09)';
     ctx.strokeStyle = '#f4c66a';
     ctx.lineWidth = 2;
