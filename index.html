@@ -14,6 +14,16 @@
       <p class='controls'>Arrow keys or tap/click the floor to move him.</p>
     </header>
     <canvas id="gallery" tabindex="0" aria-label='Museum floor with Gerald the robot guard. Use arrow keys, click, or tap to move Gerald.'></canvas>
+  <section class="incident-panel" aria-label="Incident log">
+    <div class="jar">
+      <span class="jar-label">Joint jar</span>
+      <span id="jar-count">0</span>
+    </div>
+    <button id="reset-night" type="button">Start new night</button>
+    <ol id="incident-list" class="incident-list">
+      <li class="empty-state">No incidents yet. Gerald's night is quiet.</li>
+    </ol>
+  </section>
   </main>
   <script type="module" src="museum.js"></script>
 </body>

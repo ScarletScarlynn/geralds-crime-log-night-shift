@@ -1,3 +1,5 @@
+import { initialIncidentState, addIncident, createIncident } from './src/log.js';
+
 const canvas = document.getElementById('gallery');
 const ctx = canvas.getContext('2d');
 
@@ -19,6 +21,61 @@ const exhibits = [
   { x: 0.30, y: 0.66, w: 0.14, h: 0.10, label: 'Brass Octopus' },
   { x: 0.64, y: 0.62, w: 0.16, h: 0.10, label: 'Glass Apple' },
 ];
+
+const incidentList = document.getElementById('incident-list');
+const jarCountEl = document.getElementById('jar-count');
+const resetButton = document.getElementById('reset-night');
+
+let incidentState = initialIncidentState();
+const activeIncidents = new Set();
+
+function updateJar() {
+  jarCountEl.textContent = incidentState.jarCount;
+}
+
+function renderIncidentList() {
+  if (incidentState.incidents.length === 0) {
+    incidentList.innerHTML = `<li class='empty-state'>No incidents yet. Gerald's night is quiet.</li>`;
+    return;
+  }
+  incidentList.innerHTML = '';
+  for (const incident of incidentState.incidents) {
+    const li = document.createElement('li');
+    li.className = 'case-card';
+    li.innerHTML = `<span class='case-time'>${incident.timeString}</span><span class='case-badge'>${incident.exhibitLabel}</span><span class='case-number'>Case #${incident.caseNumber}</span>`;
+    incidentList.append(li);
+  }
+}
+
+function logIncident(exhibitIndex) {
+  const incident = createIncident(incidentState.jarCount + 1, exhibits[exhibitIndex].label);
+  incidentState = addIncident(incidentState, incident);
+  renderIncidentList();
+  updateJar();
+}
+
+resetButton.addEventListener('click', () => {
+  incidentState = initialIncidentState();
+  updateJar();
+  renderIncidentList();
+  activeIncidents.clear();
+});
+
+function checkForIncident() {
+  if (!width || !height) return;
+  for (let i = 0; i < exhibits.length; i++) {
+    const p = placeExhibit(exhibits[i]);
+    const inside = gerald.x >= p.x && gerald.x <= p.x + p.w && gerald.y >= p.y && gerald.y <= p.y + p.h;
+    if (inside) {
+      if (!activeIncidents.has(i)) {
+        activeIncidents.add(i);
+        logIncident(i);
+      }
+    } else {
+      activeIncidents.delete(i);
+    }
+  }
+}
 
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
@@ -191,6 +248,7 @@ function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
   update(dt);
+  checkForIncident();
   draw(now);
   requestAnimationFrame(loop);
 }
@@ -272,6 +330,7 @@ function moveBy(dx, dy) {
     gerald.angle = Math.atan2(dy, dx);
     ensureAudio();
     playClick();
+    checkForIncident();
   }
 }
 
