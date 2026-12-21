@@ -1,29 +1,33 @@
 <!doctype html>
-<html lang='en'>
+<html lang="en">
 <head>
-  <meta charset='utf-8'>
-  <meta name='viewport' content='width=device-width, initial-scale=1'>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gerald's Crime Log: Night Shift</title>
-  <link rel='stylesheet' href='styles.css'>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class='museum-wrap'>
-    <header class='museum-header'>
+  <main class="museum-wrap">
+    <header class="museum-header">
       <h1>Gerald's Crime Log: Night Shift</h1>
-      <p class='subtitle'>Poke the floor. Gerald's on patrol.</p>
-      <p class='controls'>Arrow keys or tap/click the floor to move him.</p>
+      <p class="subtitle">Poke the floor. Gerald's on patrol.</p>
+      <p class="controls">Arrow keys or tap/click the floor to move him.</p>
     </header>
-    <canvas id="gallery" tabindex="0" aria-label='Museum floor with Gerald the robot guard. Use arrow keys, click, or tap to move Gerald.'></canvas>
-  <section class="incident-panel" aria-label="Incident log">
-    <div class="jar">
-      <span class="jar-label">Joint jar</span>
-      <span id="jar-count">0</span>
-    </div>
-    <button id="reset-night" type="button">Start new night</button>
-    <ol id="incident-list" class="incident-list">
-      <li class="empty-state">No incidents yet. Gerald's night is quiet.</li>
-    </ol>
-  </section>
+    <canvas id="gallery" tabindex="0" aria-label="Museum floor with Gerald the robot guard. Use arrow keys, click, or tap to move Gerald."></canvas>
+    <section class="incident-panel" aria-label="Incident log and joint jar">
+      <div class="jar">
+        <span class="jar-label">Joint jar</span>
+        <div class="jar-fill" id="jar-fill"></div>
+        <span id="jar-count">0/4</span>
+      </div>
+      <button id="reset-night" type="button">Start new night</button>
+      <ol id="incident-list" class="incident-list">
+        <li class="empty-state">No incidents yet. Gerald's night is quiet.</li>
+      </ol>
+      <div id="dawn-callout" class="dawn-callout" hidden>
+        <span>Dawn breaks. Night shift complete.</span>
+      </div>
+    </section>
   </main>
   <script type="module" src="museum.js"></script>
 </body>

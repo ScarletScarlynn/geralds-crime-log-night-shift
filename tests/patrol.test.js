@@ -32,6 +32,17 @@ test('placeExhibits scales normalized exhibit coordinates', () => {
   assert.ok(Math.abs(placed[0].w - EXHIBITS[0].w * 1000) < 1e-9);
 });
 
+test('findIncident returns exhibit inside and respects excluded ids', () => {
+  const placed = placeExhibits(EXHIBITS, 1000, 600);
+  const pos = { x: placed[0].x + 10, y: placed[0].y + 10 };
+  const incident = findIncident(pos, placed);
+  assert.ok(incident);
+  assert.equal(incident.id, placed[0].id);
+
+  const excluded = new Set([placed[0].id]);
+  assert.equal(findIncident(pos, placed, excluded), null);
+});
+
 test('createPatrol initializes Gerald centered and logs no incidents', () => {
   const patrol = createPatrol({ width: 1000, height: 600, margin: 24 });
   assert.deepEqual(patrol.position, { x: 500, y: 300 });
