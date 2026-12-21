@@ -1,0 +1,83 @@
+:root {
+  --bg: #100f1a;
+  --panel: #1a1830;
+  --line: #383457;
+  --accent: #f4c66a;
+  --text: #f5eede;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+.museum-wrap {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+.museum-header {
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.3rem;
+  letter-spacing: 0.08em;
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  opacity: 0.7;
+  font-size: 0.9rem;
+}
+
+.controls {
+  margin: 0.25rem 0 0;
+  opacity: 0.55;
+  font-size: 0.8rem;
+}
+
+canvas {
+  display: block;
+  width: min(96vw, 1100px);
+  height: min(70vh, 700px);
+  min-height: 300px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #17152b;
+  touch-action: none;
+  cursor: crosshair;
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.4);
+}
+
+canvas:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: 1rem;
+  }
+
+  canvas {
+    width: 94vw;
+    height: 62dvh;
+    min-height: 260px;
+    border-radius: 14px;
+  }
+}
